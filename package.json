@@ -1,0 +1,55 @@
+{
+  "name": "dsh-claude-preset-lite",
+  "version": "0.2.0",
+  "description": "Claude-style coding agent preset with auto memory for DeepSeek Harness: native tools, plan mode and compaction, a concise persona, and a host-level memory layer.",
+  "license": "MIT",
+  "author": "the dsh-claude-preset-lite authors",
+  "contributors": [
+    {
+      "name": "ccncana"
+    },
+    {
+      "name": "DeepSeek V4.1 Flash"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ccncana/dsh-claude-preset-lite.git"
+  },
+  "homepage": "https://github.com/ccncana/dsh-claude-preset-lite#readme",
+  "bugs": {
+    "url": "https://github.com/ccncana/dsh-claude-preset-lite/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "claude-code",
+    "preset",
+    "memory",
+    "auto-memory"
+  ],
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/*.js",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "LICENSE-dsh-claude-preset-memory.txt"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.5 || ^0.4.0-alpha.1"
+  }
+}
