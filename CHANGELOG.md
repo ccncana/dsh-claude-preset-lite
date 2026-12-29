@@ -2,6 +2,38 @@
 
 本项目采用语义化版本号，以 **MIT** 许可发布。
 
+## 1.0.0 — 2026-12-29 · 首个稳定版
+
+**作者**：ccncana、DeepSeek V4.1 Flash（小 D）。  
+**许可**：MIT；新增移植自 `dsh-claude-preset` v1.0.4 的工具描述、Plan Mode 文案与九段式压缩代码（MIT，`Copyright (c) 2026 dsh-claude-preset contributors`），许可原文见 `LICENSE-dsh-claude-preset.txt`。  
+**状态**：面向 DSH `0.4.0-rc.1` 的真机验证版；0.3.0-rc.5 / 0.4.0-alpha.x 继续保留在 `engines.dsh` 范围中，但未重新逐一真机验证。
+
+### 新增
+
+- **Claude 工具描述（`lib/claude-tool-shadows.js` + `lib/claude-tool-descriptions.js`）**：为 `read`、`write`、`edit`、`bash`、`pwsh`、`todo_write`、`ask_user_question`、`subagent`、`subagent_fork` 提供 Claude Code 风格工具描述；`pwsh`/`bash` 在原生描述后追加使用指引。`web_fetch`/`web_search` 保持官方原生定义与描述（保留 DSH 0.4 按 Agent 动态可见性）；`glob`/`grep`/`read_image` 保持原生。
+- **关闭 `apply_patch`**：`tool-fs` 行配置 `applyPatch: false`，编辑走 Claude 风格的 `write`/`edit`，避免两套编辑接口竞争。
+- **Claude Plan Mode 指引**：官方 `dsh-plan-mode` 的 section 改为 Claude 风格（Context、推荐方案、关键文件、复用点、Verification），仍使用官方 `exit_plan_mode` 机制。
+- **九段式上下文压缩（`lib/claude-compaction.js`）**：继承官方 `BasicCompactionEngine`，把摘要指令换成 Claude 九段式并剥离 `<analysis>`；`mode: basic` 可回退官方压缩。
+- **摘要完整性校验与自动回退**：要求闭合 `</summary>` 且九节齐全；模型输出提前结束时记录警告并自动回退官方原生摘要，不再提交半截摘要。
+- **摘要请求降低推理强度**：`reasoningEffort` 为 `high`/`max` 时改为 `low`，为九段摘要留输出预算。
+- **压缩保留预算 `quoteTokens: 8192`**：近期对话引用预算从官方默认 32,768 tokens 降到 8,192 tokens（约 1/4）；在 RC5 会话实测 checkpoint 从默认量级降到 48,426 字符，其中 `<recent-messages>` 31,056 字符。
+- 新增 `LICENSE-dsh-claude-preset.txt` 保存 `dsh-claude-preset` 上游 MIT 许可；`exports` 增加 `./tool-shadows`。
+
+### 验证记录
+
+- 静态校验 `verify-claude-lite.mjs` 171 项通过；压缩单元测试 `test-claude-compaction.mjs` 9 项通过。
+- 九段压缩真机：FAU 对话（`session-3c33b698…`，kimi-k3.2-flash）九节完整；RC5 对话（`session-f95ba11d…`，`workbuddy-global/deepseek-v4.1-flash`）九节 9/9、无自动回退，`quoteTokens: 8192` 生效。
+- 工具描述 shadow 在当前运行实例的 live 工具列表中已生效：`read`/`write`/`edit`/`pwsh`/`todo_write`/`ask_user_question`/`subagent`/`subagent_fork` 为 Claude 风格；`web_fetch`/`web_search` 原生；`read_image` 原生。
+- 待重启后的新会话确认：`apply_patch` 从新会话工具列表中消失、Plan Mode 新文案生效（旧会话可能保留重载前工具快照）。
+- 上次 `workbuddy/deepseek-v4.1-flash` 路由的截断尚未在原 provider 复测；`workbuddy-global/deepseek-v4.1-flash` 与 kimi-k3.2-flash 已完整通过。
+
+### 已知限制
+
+- 模型截断时回退的是官方原生摘要，不是九段式；这是为不提交半截摘要做的安全回退。
+- `quoteTokens` 过低会失去近期原文兜底；8192 是压缩量与连续性之间的折中。
+- 自动记忆层仍是 tachi-sheri v0.4.1 的原样 vendored，行为未改。
+- 0.3.0-rc.5 / 0.4.0-alpha.x 与触屏/高对比等专项矩阵未重新验证。
+
 ## 0.2.0 — 2026-12-28 · 首个公开版
 
 **作者**：ccncana、DeepSeek V4.1 Flash（小 D）。  
