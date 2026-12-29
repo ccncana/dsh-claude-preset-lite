@@ -1,6 +1,30 @@
 # 更新日志 · dsh-claude-preset-lite
 
-本项目采用语义化版本号，以 **MIT** 许可发布。
+本项目采用语义化版本号。历史版本（`0.2.0`、`1.0.0`、`1.1.0`）以 **MIT** 许可发布；自 **`1.2.0`** 起改用 **MIT + NO CLAUDE License（MITNC-1.0，`LicenseRef-MITNC-1.0`）**，第三方上游 MIT 组件保留原许可不变。
+
+## 1.2.0 — 2026-12-29 · 轻量纯 Markdown 九段压缩重写与 MITNC-1.0 许可
+
+**作者与致谢**：ccncana、DeepSeek V4.1 Flash（小 D）、Gemini Helium。  
+**许可**：`MITNC-1.0`（`LicenseRef-MITNC-1.0`，见 `LICENSE`）；vendored 自动记忆层与上游工具描述等第三方 MIT 文件保留原 MIT 许可不变（历史版本 `0.2.0`–`1.1.0` 仍为 MIT）。
+
+### 新增与变更
+
+- **重写九段式压缩（`lib/claude-compaction.js`）**：
+  - 改为精简纯 Markdown 九段指令（直接以 `## 1. Primary Request and Intent` 到 `## 9. Context for Continuing Work` 输出），移除 `<analysis>` / `<summary>` XML 包装要求和“粘贴完整代码片段”要求，明确不继承旧 `# 交接摘要` 标题风格，降低截断概率并节省输出 token。
+  - `extractSummaryBlocks` 透传纯 Markdown，同时兼容剥离旧 `<analysis>`/`<summary>` 标签，修复未闭合 `<analysis>` 与正文引用 `</summary>` 两个边界。
+  - `inspectClaudeSummary` 兼容中英文标题及中文数字序号（一、二、…）。
+  - 取消自动重试与缺节即扔掉重跑原生的策略：非空输出直接采纳（缺节仅记 `logger.warn`），仅真正空输出才回退原生一次。
+  - 移除 `reasoningEffort: high/max -> low` 强降级，保留原始档位以维持前缀缓存对齐。
+  - 诊断日志改为**默认关闭**，且仅记录元数据（不落盘对话/摘要正文）；排查时通过 `DSH_CLAUDE_COMPACTION_DIAG=1` 或指定文件路径开启。
+- **许可变更**：`package.json` 的 `license` 改为 `SEE LICENSE IN LICENSE`，`LICENSE` 替换为 `MITNC-1.0`（含第三方 MIT 组件保留说明）。
+- **致谢更新**：`package.json` `contributors`、`README.md`、`CHANGELOG.md` 加入 **Gemini Helium**。
+
+### 验证
+
+- `node --check lib/claude-compaction.js` 通过。
+- `verify-claude-lite.mjs` **183 项通过**（已同步检查 1.2.0、`MITNC-1.0` 与 `Gemini Helium`）。
+- `test-claude-compaction.mjs` **11 项通过**。
+- 重写后的压缩逻辑尚待重启 DSH 后在真机新/长会话中进一步复测。
 
 ## 1.1.0 — 2026-12-29 · 行为规范增强
 
