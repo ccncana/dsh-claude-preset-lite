@@ -1,6 +1,6 @@
 # dsh-claude-preset-lite
 
-`dsh-claude-preset-lite` · **v1.0.0** · MIT
+`dsh-claude-preset-lite` · **v1.1.0** · MIT
 
 > **作者**：ccncana、DeepSeek V4.1 Flash（小 D）。版权行：`Copyright (c) 2026 the dsh-claude-preset-lite authors`。
 
@@ -20,7 +20,7 @@
 
 - 预设 `id: claude-code`，显示名 **Claude Code**，`order: 5`，声明行 `preset-claude-code`。
 - 以官方 DSH `0.4.0-alpha.1` 的 `standard` 预设为底，沿用官方原生文件/搜索/Shell、任务与定时、技能、目标模式、子代理委派、文档工具与插件管理工具；官方 `0.4.0-rc.1` 的 `standard` 与 alpha.1 无差异。
-- **persona**：保留本项目自写的约 1,992 字符英文精简版，不搬上游的完整提示词。
+- **persona**：本项目自写的约 **4,985 字符**英文精简版（v1.1.0 扩充），不搬上游 24 KB 完整提示词。除工作方式与沟通规则外，包含 Code style（注释/引用）、Git（提交/分支/secrets）、Finishing and reporting（完成/失败/纠错汇报）、Tool use and delegation（任务清单/并行/子代理 brief）四组行为规范；与上游原文相比保留“先提议、用户决定后再执行”的协作约定，只对已批准范围内的普通步骤免重复确认，不可逆或对外动作仍需确认。
 - **Claude 工具描述（移植自 `dsh-claude-preset` v1.0.4）**：通过 per-Agent 工具 shadow 为以下工具提供 Claude Code 风格的描述：`read`、`write`、`edit`、`bash`、`pwsh`、`todo_write`、`ask_user_question`、`subagent`、`subagent_fork`（Windows 上 `bash` 不注册）。`pwsh`/`bash` 保留官方原生描述并追加 Claude 使用指引。
   - 保留官方 `web_fetch`、`web_search`：DSH 0.4 按模型路由和凭据动态决定它们对每个 Agent 的可见性，不用自定义 shadow 覆盖其原生定义与描述。
   - 保留官方原生 `glob`、`grep`、`read_image` 等工具描述。
@@ -29,7 +29,7 @@
 - **Plan Mode**：使用 Claude 风格的 Plan Mode 指引（Context、推荐方案、关键文件、复用点、Verification），仍由官方 `dsh-plan-mode` 与 `exit_plan_mode` 机制驱动。
 - **九段式上下文压缩**：继承官方 `BasicCompactionEngine`，只替换摘要指令为 Claude 的九段式指令（Primary Request and Intent、Key Technical Concepts、Files and Code Sections、Errors and fixes、Problem Solving、All user messages、Pending Tasks、Work Completed、Context for Continuing Work），并剥离 `<analysis>` 草稿、只保留 `<summary>`。
   - 默认使用 Claude 九段式；`compaction-basic` 行配置 `mode: basic` 可回退官方原生摘要。
-  - 增加完整性校验：模型输出缺少闭合 `</summary>` 或九节标题不全时，记录警告并自动回退官方原生摘要，不提交半截摘要。
+  - 增加完整性校验：模型输出缺少闭合 `</summary>` 或九节标题不全时（英文原版标题或常见中文译名均可），记录警告并自动回退官方原生摘要，不提交半截摘要。
   - 摘要请求若继承 `reasoningEffort: high/max`，改用 `low`，给九段摘要留出输出预算。
   - `quoteTokens: 8192`：保留最近对话的预算从官方默认 32,768 tokens 降到 8,192 tokens（约为默认的 1/4），以减少 `<recent-messages>` 占用；设为 `0` 可完全省略近期引用，设为更大值可保留更多。
 - **未包含**：已移除的 workflow / Ralph 条目、`tool-office` 兼容探测、旧版自定义九段压缩的 `settings.yaml` 读取与 weave 模式。`@deepseek-ai/dsh-progress-updates` 仍省略（0.3/0.4-alpha 兼容考虑），简短进度播报由 persona 承担。
@@ -57,14 +57,14 @@
 
 ## 验证记录（2026-12-29）
 
-- 静态校验 `verify-claude-lite.mjs` **171 项通过**：清单/入口/导出、版本范围、patch 行、预设顺序、工具描述/Plan Mode/压缩配置、`apply_patch: false`、`quoteTokens: 8192`、vendored 文件与 MIT 许可逐字节一致、tool-descriptions 与上游 v1.0.4 逐字节一致。
-- 压缩单元测试 `test-claude-compaction.mjs` **9 项通过**：九段指令与提取、未闭合/缺节摘要自动回退原生、`reasoningEffort` 降级、默认与 basic 模式挂载、加载失败报错。
+- 静态校验 `verify-claude-lite.mjs` **181 项通过**：清单/入口/导出、版本范围、patch 行、预设顺序、工具描述/Plan Mode/压缩配置、`apply_patch: false`、`quoteTokens: 8192`、4,985 字符 persona 与四组新增行为规范、vendored 文件与 MIT 许可逐字节一致、tool-descriptions 与上游 v1.0.4 逐字节一致。
+- 压缩单元测试 `test-claude-compaction.mjs` **9 项通过**：九段指令与提取、未闭合/缺节摘要自动回退原生、英文与中文九节标题、`reasoningEffort` 降级、默认与 basic 模式挂载、加载失败报错。
+- 重启 DSH 后的真机工具列表验证（live `Tool.listTools`）：`apply_patch` 已从新会话工具列表中消失；`read`、`write`、`edit`、`pwsh`、`todo_write`、`ask_user_question`、`subagent`、`subagent_fork` 为 Claude 风格描述；`web_fetch`、`web_search`、`read_image` 保持官方原生。Plan Mode 新文案已在 1.0.0 配置并在本机重启后加载，尚未单独做 UI 交互对比。
 - 九段压缩真机验证：
-  - `session-fb558a3a…`（claude-code，`workbuddy/deepseek-v4.1-flash`）首次压缩曾出现模型原始输出只写到第 3 节、未闭合 `<summary>`；加入完整性校验/回退与降低 `reasoningEffort` 后，该原路由尚未复测。
-  - `session-3c33b698…`（FAU 对话，claude-code，`workbuddy-global/kimi-k3.2-flash`）九节完整，摘要 13,715 字符，默认 `quoteTokens` 保留 126,503 字符近期对话。
+  - `session-fb558a3a…`（claude-code，`workbuddy/deepseek-v4.1-flash`）首次压缩曾出现模型原始输出只写到第 3 节、未闭合 `<summary>`；加入完整性校验/回退与降低 `reasoningEffort` 后，该原 provider 路由尚未单独复测。
+  - `session-3c33b698…`（FAU 对话，claude-code，`workbuddy-global/kimi-k3.2-flash`）九节完整，摘要 13,715 字符；默认 `quoteTokens` 保留 126,503 字符近期对话。
   - `session-f95ba11d…`（RC5 对话，claude-code，`workbuddy-global/deepseek-v4.1-flash`）九节 9/9、无回退；checkpoint 48,426 字符，其中摘要 16,695、`<recent-messages>` 31,056、框架 675；`quoteTokens: 8192` 生效。
-- 工具 shadow 已在当前运行实例生效（通过 live `listTools` 核对）：`read`、`write`、`edit`、`pwsh`、`todo_write`、`ask_user_question`、`subagent`、`subagent_fork` 为 Claude 风格描述；`web_fetch`、`web_search` 保持官方原生；`read_image` 原生。
-- **待重启后新会话确认**：`apply_patch` 是否从新会话的工具列表消失（热重载后的旧会话仍可能保留重载前的工具条目）；Plan Mode 新文案在新会话中的呈现；0.3.0-rc.5 / 0.4.0-alpha.x 未重新真机验证。
+- **v1.1.0 的行为提示增强属于文本层**：新增的 Code style、Git、Finishing and reporting、Tool use and delegation 规范需在重启/新会话后由模型按提示遵循；尚未做同任务 A/B 对比或量化性能数据。0.3.0-rc.5 / 0.4.0-alpha.x 未重新真机验证。
 
 ## 已知限制
 

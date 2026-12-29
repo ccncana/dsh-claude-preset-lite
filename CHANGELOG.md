@@ -2,6 +2,30 @@
 
 本项目采用语义化版本号，以 **MIT** 许可发布。
 
+## 1.1.0 — 2026-12-29 · 行为规范增强
+
+**作者**：ccncana、DeepSeek V4.1 Flash（小 D）。  
+**许可**：MIT（同 1.0.0，无许可变更）。  
+**状态**：在 1.0.0 的基础上补回精简版行为规范，并改善中文摘要标题兼容；工具/压缩运行时逻辑不变。
+
+### 新增与变更
+
+- **persona 扩充**：从约 1,992 字符增至约 **4,985 字符**（仍远小于上游 24 KB 完整提示词），新增四组规范：
+  - **Code style**：默认不写注释，只在 WHY 非显然时写一条短注释；禁止多段 docstring/多行注释块；不写 WHAT 注释或任务/issue 引用；代码引用用 `file_path:line_number`。
+  - **Git**：只有用户要求才 commit/push；默认分支先建分支；不提交可能的 secrets（.env、credentials、本地配置）；暂存前看 status/diff，避免交互式 git flags，优先可逆步骤；GitHub 操作用 `gh`（可用时）。
+  - **Finishing and reporting**：已批准范围的任务做到验证结果，范围内普通步骤不重复确认，但不可逆/对外动作仍需确认；部分阻塞时完成其余并说明；失败/跳过/未验证先说明；避免过度自我纠正。
+  - **Tool use and delegation**：用 `todo_write` 跟踪多步工作，独立工具并行；子代理用于独立开放式工作或保护主上下文，`subagent_fork` 用于需要本会话上下文的任务；给子代理自包含 brief 并验证其结果。
+  - 明确保留“先提议、用户决定后再执行”的协作约定，不照搬上游“任务大小不是先问的理由”等强推规则。
+- **压缩完整性校验兼容中文标题**：`isCompleteClaudeSummary` 接受英文九节标题或常见中文译名，降低中文模型被误判为不完整而回退的概率；`<summary>` 闭合要求不变。
+- **文档/验证记录**：README、CHANGELOG、RELEASE_NOTES 更新到 1.1.0；修正 1.0.0 发布物中“待重启后确认 apply_patch”的旧表述（实际验证已完成）。
+- `package.json` 版本 1.1.0；其余运行时文件、`quoteTokens: 8192`、工具 shadow、`apply_patch: false`、Plan Mode 新文案、自动记忆层均保持不变。
+
+### 验证
+
+- 静态校验 `verify-claude-lite.mjs` **181 项通过**（含 persona 4,985 字符与四组新规范关键词）。
+- 压缩单元测试 `test-claude-compaction.mjs` **9 项通过**（含中文九节标题完整摘要）；其余 1.0.0 验证记录仍适用。
+- 行为规范是文本层提示，需重启/新会话后由模型遵循；未做同任务 A/B 对比或量化性能数据。
+
 ## 1.0.0 — 2026-12-29 · 首个稳定版
 
 **作者**：ccncana、DeepSeek V4.1 Flash（小 D）。  
