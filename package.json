@@ -1,6 +1,6 @@
 {
   "name": "dsh-claude-preset-lite",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Claude-style coding agent preset with auto memory for DeepSeek Harness: Claude tool descriptions, Claude Plan Mode guidance, lightweight pure-Markdown nine-section compaction, expanded code-style/Git/finishing/tool-delegation guidance, a concise persona, and a host-level memory layer.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "the dsh-claude-preset-lite authors",

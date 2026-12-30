@@ -2,6 +2,35 @@
 
 本项目采用语义化版本号。历史版本（`0.2.0`、`1.0.0`、`1.1.0`）以 **MIT** 许可发布；自 **`1.2.0`** 起改用 **MIT + NO CLAUDE License（MITNC-1.0，`LicenseRef-MITNC-1.0`）**，第三方上游 MIT 组件保留原许可不变。
 
+## 1.2.1 — 2026-12-30 · 适配 DSH 0.4.1-alpha.1：恢复原生电脑操作（CUA）
+
+**作者与致谢**：ccncana、DeepSeek V4.1 Flash（小 D）、Gemini Helium。  
+**许可**：`MITNC-1.0`（`LicenseRef-MITNC-1.0`，同 1.2.0）。
+
+### 修复
+
+- **适配 DSH `0.4.1-alpha.1` 的 CUA 预设开关**：0.4.1-alpha.1 起，原生电脑操作工具、操作指引与 `computer-use` 技能只提供给显式加载 `@deepseek-ai/dsh-tool-cua` 的 Agent 预设。`cordis.patch.yml` 的 `claude-code` 预设插件列表在 `tool-jobs` 之后、`tool-schedule` 之前新增与官方 `standard` 一致的 `tool-cua` 行：
+  ```yaml
+  - id: tool-cua
+    name: '@deepseek-ai/dsh-tool-cua'
+    config:
+      exposedTool: cua_run_code
+  ```
+  修复前升级到 0.4.1-alpha.1 后 live 工具列表缺少 `cua_run_code`；修复后重启 DSH 实测 `cua_run_code` 回归，`apply_patch` 仍隐藏，`memory` 等工具与 `computer-use` 技能正常。
+- **测试基线同步**：`verify-claude-lite.mjs` 的官方对比基准从 `0.4.0-alpha.1` 更新为 `0.4.1-alpha.1` 的 `standard.patch.yml`，并新增 `tool-cua` 行检查。
+
+### 兼容性核对（DSH 0.4.1-alpha.1）
+
+- 插件 bundle 无 `incompatible-version`；`engines.dsh: ^0.3.0-rc.5 || ^0.4.0-alpha.1` 已接受 `0.4.1-alpha.1`。
+- 升级指南（v0.4.1-alpha.1 / v0.4.0-rc.2 / v0.4.0-alpha.3 / v0.4.0-alpha.2 / v0.4.0-alpha.1）点名的破坏性变更（`agentPresets.recompose` → `select`、`agentCarrier`、`timer → std:timer`、`ctx.on` 布尔参数、`writeText/writeBytes` 创建模式、Cordis fiber 等）本插件均未使用；新版 `dsh-compaction-basic` 仍导出 `BasicCompactionEngine`、`summarize()` hook 与 `quoteTokens` 配置；工具 shadow、persona、自动记忆层在 0.4.1-alpha.1 上实测正常。
+- `@deepseek-ai/dsh-progress-updates` 仍省略（可选同步项，不影响加载）；Plan Mode 仍使用本项目自写的 Claude 风格文案。
+
+### 验证
+
+- `verify-claude-lite.mjs` **186 项通过**（预设行 27 → 28）。
+- `test-claude-compaction.mjs` **11 项通过**。
+- 重启 DSH 后 live `Tool.listTools` 确认：`cua_run_code` 出现；`apply_patch` 仍不在；`memory`、`read`、`edit`、`pwsh`、`todo_write`、`subagent_fork`、`web_fetch` 均在；`computer-use` 技能可用。
+
 ## 1.2.0 — 2026-12-29 · 轻量纯 Markdown 九段压缩重写与 MITNC-1.0 许可
 
 **作者与致谢**：ccncana、DeepSeek V4.1 Flash（小 D）、Gemini Helium。  

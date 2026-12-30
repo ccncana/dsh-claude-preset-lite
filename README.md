@@ -1,6 +1,6 @@
 # dsh-claude-preset-lite
 
-`dsh-claude-preset-lite` · **v1.2.0** · MITNC-1.0（`LicenseRef-MITNC-1.0`；第三方上游保留 MIT）
+`dsh-claude-preset-lite` · **v1.2.1** · MITNC-1.0（`LicenseRef-MITNC-1.0`；第三方上游保留 MIT）
 
 > **作者**：ccncana、DeepSeek V4.1 Flash（小 D）、Gemini Helium。版权行：`Copyright (c) 2026 the dsh-claude-preset-lite authors`。
 
@@ -20,6 +20,7 @@
 
 - 预设 `id: claude-code`，显示名 **Claude Code**，`order: 5`，声明行 `preset-claude-code`。
 - 以官方 DSH `0.4.0-alpha.1` 的 `standard` 预设为底，沿用官方原生文件/搜索/Shell、任务与定时、技能、目标模式、子代理委派、文档工具与插件管理工具；官方 `0.4.0-rc.1` 的 `standard` 与 alpha.1 无差异。
+- **原生电脑操作（v1.2.1 适配 DSH 0.4.1-alpha.1）**：预设新增官方 `tool-cua` 行（`@deepseek-ai/dsh-tool-cua`，`exposedTool: cua_run_code`），与 0.4.1-alpha.1 的 `standard` 一致。0.4.1-alpha.1 起 CUA 工具、操作指引与 `computer-use` 技能只提供给显式加载 `@deepseek-ai/dsh-tool-cua` 的预设；此前 claude-code 预设没有该行，升级后会丢失 `cua_run_code`。
 - **persona**：本项目自写的约 **4,985 字符**英文精简版（v1.1.0 扩充），不搬上游 24 KB 完整提示词。除工作方式与沟通规则外，包含 Code style（注释/引用）、Git（提交/分支/secrets）、Finishing and reporting（完成/失败/纠错汇报）、Tool use and delegation（任务清单/并行/子代理 brief）四组行为规范；与上游原文相比保留“先提议、用户决定后再执行”的协作约定，只对已批准范围内的普通步骤免重复确认，不可逆或对外动作仍需确认。
 - **Claude 工具描述（移植自 `dsh-claude-preset` v1.0.4）**：通过 per-Agent 工具 shadow 为以下工具提供 Claude Code 风格的描述：`read`、`write`、`edit`、`bash`、`pwsh`、`todo_write`、`ask_user_question`、`subagent`、`subagent_fork`（Windows 上 `bash` 不注册）。`pwsh`/`bash` 保留官方原生描述并追加 Claude 使用指引。
   - 保留官方 `web_fetch`、`web_search`：DSH 0.4 按模型路由和凭据动态决定它们对每个 Agent 的可见性，不用自定义 shadow 覆盖其原生定义与描述。
@@ -44,8 +45,8 @@
 
 ## 兼容性
 
-- `engines.dsh`：`^0.3.0-rc.5 || ^0.4.0-alpha.1`（覆盖 0.4.0-rc.1；不包含 0.5.x）。
-- **真机验证于 DSH `0.4.0-rc.1` 桌面版**（2026-12-29）。0.3.0-rc.5 / 0.4.0-alpha.x 仍保留在声明范围内，但新增的工具 shadow、Plan Mode 文案与压缩移植主要在 rc.1 上验证，旧版本未再逐一真机复核。
+- `engines.dsh`：`^0.3.0-rc.5 || ^0.4.0-alpha.1`（覆盖 0.4.0-rc.1 与 0.4.1-alpha.1；不包含 0.5.x）。
+- **真机验证于 DSH `0.4.1-alpha.1` 桌面版**（2026-12-30，Windows）；1.2.0 及之前版本在 `0.4.0-rc.1` 上验证。0.3.0-rc.5 / 0.4.0-alpha.x 仍保留在声明范围内，但工具 shadow、Plan Mode 文案与压缩移植主要在 0.4.0-rc.1 / 0.4.1-alpha.1 上验证，旧版本未再逐一真机复核。
 
 ## 安装
 
@@ -56,10 +57,11 @@
 
 > 本机开发环境以 `link:` 方式引用工作区目录；修改 link bundle 后，声明或运行时改动如未热重载生效，请重启 DSH 或在新会话中验证。旧会话的工具目录可能是重载前的快照。
 
-## 验证记录（2026-12-29）
+## 验证记录（2026-12-30）
 
-- 静态校验 `verify-claude-lite.mjs` **183 项通过**：清单/入口/导出、版本范围、`MITNC-1.0` 许可声明、`Gemini Helium` 致谢、patch 行、预设顺序、工具描述/Plan Mode/压缩配置、`apply_patch: false`、`quoteTokens: 8192`、4,985 字符 persona 与四组新增行为规范、vendored 文件与 MIT 许可逐字节一致、tool-descriptions 与上游 v1.0.4 逐字节一致。
+- 静态校验 `verify-claude-lite.mjs` **186 项通过**：清单/入口/导出、版本范围、`MITNC-1.0` 许可声明、`Gemini Helium` 致谢、patch 行、预设顺序（对比 DSH 0.4.1-alpha.1 的 `standard`，含新增 `tool-cua` 行）、工具描述/Plan Mode/压缩配置、`apply_patch: false`、`quoteTokens: 8192`、4,985 字符 persona 与四组行为规范、vendored 文件与 MIT 许可逐字节一致、tool-descriptions 与上游 v1.0.4 逐字节一致。
 - 压缩单元测试 `test-claude-compaction.mjs` **11 项通过**：纯 Markdown 精简九段指令、旧 XML 标签剥离与边界兼容、中英文及中文数字序号校验、保留原始 `reasoningEffort`、缺节警告单次采纳、空输出回退原生、诊断默认关闭且开启时只记元数据、默认与 basic 模式挂载、加载失败报错。
+- **DSH `0.4.1-alpha.1` 真机验证（v1.2.1，2026-12-30）**：插件 bundle 加载无 `incompatible-version`；重启后 live `Tool.listTools` 出现 `cua_run_code`，`apply_patch` 仍不在工具列表，`memory`、`read`、`edit`、`pwsh`、`todo_write`、`subagent_fork`、`web_fetch` 等均在，`computer-use` 技能回到可用技能目录。
 - **v1.2.0 重写后的九段压缩尚待重启后真机复测**；以下为 1.0.0–1.1.0 时期的真机验证记录：
   - `session-5a03b902…`（`workbuddy/deepseek-v4.1-flash`，约 84k input）：诊断日志确认九节 9/9 完整通过、无回退；`session-fb558a3a…`（78k）曾截断，`453ee4c3`（C#5/C#6/C#7）与 `9885c1f9` 曾回退成原生摘要（当时无诊断日志）。
   - `session-3c33b698…`（FAU 对话，claude-code，`workbuddy-global/kimi-k3.2-flash`）九节完整；`session-f95ba11d…`（RC5 对话，claude-code，`workbuddy-global/deepseek-v4.1-flash`）九节 9/9、无回退，`quoteTokens: 8192` 生效。
@@ -80,7 +82,7 @@
 - `index.js`、`lib/{store,tools,prompt,review,security}.js`：vendored 自动记忆层（MIT，上游原样）。
 - `lib/claude-compaction.js`：Claude 九段式压缩适配（MIT，来源 `dsh-claude-preset` / `dsh-claude-preset-memory`）。
 - `lib/claude-tool-shadows.js`、`lib/claude-tool-descriptions.js`：Claude 工具描述与 Plan Mode 相关 shadow（MIT，来源 `dsh-claude-preset` v1.0.4）。
-- `LICENSE`：本项目 MIT 许可全文。
+- `LICENSE`：本项目 MITNC-1.0 许可全文（含第三方 MIT 组件保留说明）。
 - `LICENSE-dsh-claude-preset.txt`：`dsh-claude-preset` 上游 MIT 许可（`dsh-claude-preset contributors`）。
 - `LICENSE-dsh-claude-preset-memory.txt`：自动记忆层 MIT 许可（`dsh-claude-preset-memory contributors`）。
 - `README.md`、`CHANGELOG.md`：说明与更新日志。
