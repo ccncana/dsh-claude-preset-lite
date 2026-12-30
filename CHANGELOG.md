@@ -2,6 +2,33 @@
 
 本项目采用语义化版本号。历史版本（`0.2.0`、`1.0.0`、`1.1.0`）以 **MIT** 许可发布；自 **`1.2.0`** 起改用 **MIT + NO CLAUDE License（MITNC-1.0，`LicenseRef-MITNC-1.0`）**，第三方上游 MIT 组件保留原许可不变。
 
+## 1.3.0 — 2026-12-30 · 主动适配官方路线：底本切换为官方 `ptc` 预设
+
+**作者与致谢**：ccncana、DeepSeek V4.1 Flash（小 D）、Gemini Helium。  
+**许可**：`MITNC-1.0`（`LicenseRef-MITNC-1.0`，同 1.2.x）。
+
+### 方向与决定
+
+官方预设持续演进（`0.4.1-alpha.1` 默认模式收拢为 `ptc`、`standard` 标为 `legacy`、移除内置 `cordis`），自写整套预设差异层的维护成本会随官方升级持续累积（如 `0.4.1-alpha.1` 的 `tool-cua` 变更）。决定自 v1.3.0 起**主动适配官方路线**：以官方 `ptc` 预设为底本，移除与官方重叠的自定义差异（Claude 工具描述 shadow、Plan Mode 覆盖、`applyPatch: false`），只保留官方没有且仍有长期价值的差异层——自写 persona、自动记忆层、轻量纯 Markdown 九段压缩（`quoteTokens: 8192`）。理由：官方会持续更新且越来越好，跟随主线能直接获得官方在工具、模式、Plan Mode、压缩策略上的改进，同时降低升级维护成本。
+
+### 变更
+
+- **预设底本从官方 `standard`（legacy）切换为官方 `ptc` 预设**（DSH `0.4.1-alpha.1`）：
+  - 新增 `tool-registry-ptc`：模型通过 `run_code` 程序化调用 `tools.*`（官方默认智能体模式）。
+  - `tool-cua` 改为官方 `ptc` 写法：`exposedTool: cua`（在 `run_code` 中通过 `tools.cua` 调用）。
+  - 新增 `progress-updates` 行；`plan-mode` 改用官方 0.4.1-alpha.1 新版文案；`tool-plugin-market` 等其余行逐项与官方 `ptc` 一致。
+- **移除 Claude 工具描述 shadow 与 `apply_patch` 禁用**：
+  - `cordis.patch.yml` 不再包含 `claude-tool-shadows` 行，工具描述恢复官方原生；`lib/claude-tool-shadows.js` 与 `lib/claude-tool-descriptions.js` 仍随包保留但不再挂载。
+  - `tool-fs` 不再设置 `applyPatch: false`，`apply_patch` 恢复官方默认可用。
+- **保留的差异层**：自写 persona（约 4,985 字符行为规范与协作约定）、自动记忆层（Host 级 `memory` 工具与索引）、轻量纯 Markdown 九段压缩（仍挂在官方 `compaction` 组，`quoteTokens: 8192` 保留）。
+- **测试基线**：`verify-claude-lite.mjs` 的官方对比基准改为 `0.4.1-alpha.1` 的 `ptc.patch.yml`，逐项校验除 `persona`、`compaction` 外与官方 `ptc` 行一致，并检查 `tool-cua` 为 `exposedTool: cua`、`tool-registry-ptc` 存在、`tool-fs` 恢复官方默认、`claude-tool-shadows` 不再挂载。
+
+### 验证
+
+- `verify-claude-lite.mjs` **191 项通过**（预设 29 行）。
+- `test-claude-compaction.mjs` **11 项通过**。
+- **v1.3.0 的 PTC 切换尚待重启 DSH 后真机验证**：确认 `claude-code` 预设正常加载、工具入口为 `run_code`、`tools.cua` 可用、`apply_patch` 恢复、九段压缩与自动记忆正常。
+
 ## 1.2.1 — 2026-12-30 · 适配 DSH 0.4.1-alpha.1：恢复原生电脑操作（CUA）
 
 **作者与致谢**：ccncana、DeepSeek V4.1 Flash（小 D）、Gemini Helium。  

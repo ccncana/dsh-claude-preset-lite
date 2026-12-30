@@ -1,15 +1,14 @@
-# dsh-claude-preset-lite: a lightweight Claude-style coding agent preset
-# with the vendored auto-memory layer from dsh-claude-preset-memory v0.4.1.
-#
-# The preset is built from the official DSH 0.4 standard preset. The persona is
-# a concise, self-written prompt; tools, plan mode and compaction stay native.
+# dsh-claude-preset-lite: Claude-style coding agent preset built on the official
+# DSH 0.4.1-alpha.1 `ptc` preset (programmatic tool calls via run_code). Official
+# tools, Plan Mode guidance, apply_patch and progress updates stay native; only
+# the persona, nine-section compaction and vendored auto-memory layer differ.
 - insert:
     - id: preset-claude-code
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: claude-code
         name: Claude Code
-        description: A lightweight coding agent with a concise Claude-style persona, native DSH tools, and auto memory.
+        description: A lightweight coding agent with a concise Claude-style persona, native DSH tools, nine-section compaction, and auto memory.
         order: 5
         plugins:
           - id: persona
@@ -56,8 +55,8 @@
                 - Use subagent for independent open-ended work or to protect the main context, and subagent_fork when the task needs this conversation's context. Avoid duplicating work a subagent is already doing.
                 - Brief a subagent like a smart colleague who just walked in: explain the goal and why, what you have learned or ruled out, and enough context to make judgment calls; say whether it should edit or only research. Verify its results before relying on them.
                 - If you need a short response, say so explicitly (for example, "report in under 200 words").
-          - id: claude-tool-shadows
-            name: dsh-claude-preset-lite/tool-shadows
+          - id: progress-updates
+            name: '@deepseek-ai/dsh-progress-updates'
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -72,10 +71,6 @@
             disabled: !!js process.platform !== 'win32'
           - id: tool-fs
             name: '@deepseek-ai/dsh-tool-fs'
-            config:
-              # Claude-style editing uses write/edit; keep apply_patch out of
-              # the catalog so both editing interfaces do not compete.
-              applyPatch: false
           - id: tool-fs-search
             name: '@deepseek-ai/dsh-tool-fs-search'
             config:
@@ -85,7 +80,7 @@
           - id: tool-cua
             name: '@deepseek-ai/dsh-tool-cua'
             config:
-              exposedTool: cua_run_code
+              exposedTool: cua
           - id: tool-schedule
             name: '@deepseek-ai/dsh-tool-schedule'
           - id: skill-filesystem
@@ -117,12 +112,7 @@
 
                     Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out.
 
-                    Make the plan decision-complete and concise enough to scan quickly while detailed enough to execute without making design decisions:
-                    - Begin with a **Context** section: explain why this change is being made — the problem or need it addresses, what prompted it, and the intended outcome.
-                    - Include only your recommended approach, not all alternatives.
-                    - Name the critical files to be modified (for changes that repeat a pattern across many files, describe the pattern once and list a few representative paths rather than enumerating every file or line number), and identify public API, schema, data-flow, edge-case, and failure-mode changes.
-                    - Reference existing functions and utilities you found that should be reused, with their file paths.
-                    - Include a **Verification** section describing how to test the changes end-to-end (running the code, tests, or tools).
+                    Make the plan decision-complete: state the goal and success criteria; group implementation changes by subsystem; identify public API, schema, and data-flow changes; cover edge cases, failure modes, tests, acceptance criteria, and explicit assumptions. Keep it concise enough to review but detailed enough that another engineer can implement it without making design decisions.
 
                     When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response: it presents the plan for approval, and implementation begins only in a later step after approval. Do not paste the final plan as a plain reply or ask "should I proceed?" through prose or ask_user_question. If review rejects it, incorporate the feedback and present again. If the review channel is unavailable or aborted, stay in plan mode and ask the user to switch modes manually; do not proceed with implementation.
           - id: compaction
@@ -133,14 +123,8 @@
               toolResultPruner: true
             config:
               - id: compaction-basic
-                # Claude Code 9-section summarization; set `mode: basic` in
-                # this row's config to fall back to the native engine.
                 name: dsh-claude-preset-lite/compaction
                 config:
-                  # Keep a smaller recent-dialogue quote than the official
-                  # default (32,768 tokens): 8,192 tokens is about a quarter,
-                  # enough for the latest exchanges without dominating the
-                  # checkpoint.
                   quoteTokens: 8192
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
@@ -177,6 +161,8 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
+          - id: tool-registry-ptc
+            name: '@deepseek-ai/dsh-tool-registry-ptc'
           - id: tool-cordis
             name: '@deepseek-ai/dsh-tool-cordis'
           - id: present
@@ -188,7 +174,7 @@
             disabled: !!js "!ctx.get('profileContext')"
           - id: tool-plugin-market
             name: '@deepseek-ai/dsh-plugin-market/tools'
-            disabled: true
+            disabled: !!js "!ctx.get('profileContext')"
 - insert:
     - id: auto-memory
       name: dsh-claude-preset-lite
