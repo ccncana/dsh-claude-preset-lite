@@ -1,6 +1,6 @@
 # dsh-claude-preset-lite
 
-`dsh-claude-preset-lite` · **v1.3.0** · MITNC-1.0（`LicenseRef-MITNC-1.0`；第三方上游保留 MIT）
+`dsh-claude-preset-lite` · **v1.3.0** · MITNC-1.1（`LicenseRef-MITNC-1.1`；第三方上游保留 MIT）
 
 > **作者**：ccncana、DeepSeek V4.1 Flash（小 D）、Gemini Helium。版权行：`Copyright (c) 2026 the dsh-claude-preset-lite authors`。
 
@@ -63,7 +63,7 @@ DSH 官方预设仍在持续演进（`0.4.1-alpha.1` 已把默认会话模式收
 
 ## 验证记录（2026-12-30）
 
-- 静态校验 `verify-claude-lite.mjs` **191 项通过**：清单/入口/导出、版本范围、`MITNC-1.0` 许可声明、`Gemini Helium` 致谢、patch 行、预设顺序（与 DSH 0.4.1-alpha.1 官方 `ptc` 预设逐项一致，仅 `persona` 与 `compaction` 不同）、`tool-cua`（`exposedTool: cua`）、`tool-registry-ptc`、官方 `plan-mode` 文案、`tool-fs` 恢复官方默认、4,985 字符 persona 与四组行为规范、vendored 文件与 MIT 许可逐字节一致、tool-descriptions 与上游 v1.0.4 逐字节一致。
+- 静态校验 `verify-claude-lite.mjs` **191 项通过**：清单/入口/导出、版本范围、`MITNC-1.0` 许可声明（v1.3.0 提交时；后于 2026-12-30 升级为 `MITNC-1.1`，校验脚本位于仓库外的 `_scratch-effort-skin`，未随包发布）、`Gemini Helium` 致谢、patch 行、预设顺序（与 DSH 0.4.1-alpha.1 官方 `ptc` 预设逐项一致，仅 `persona` 与 `compaction` 不同）、`tool-cua`（`exposedTool: cua`）、`tool-registry-ptc`、官方 `plan-mode` 文案、`tool-fs` 恢复官方默认、4,985 字符 persona 与四组行为规范、vendored 文件与 MIT 许可逐字节一致、tool-descriptions 与上游 v1.0.4 逐字节一致。
 - 压缩单元测试 `test-claude-compaction.mjs` **11 项通过**：纯 Markdown 精简九段指令、旧 XML 标签剥离与边界兼容、中英文及中文数字序号校验、保留原始 `reasoningEffort`、缺节警告单次采纳、空输出回退原生、诊断默认关闭且开启时只记元数据、默认与 basic 模式挂载、加载失败报错。
 - **DSH `0.4.1-alpha.1` 真机验证（v1.2.1，2026-12-30）**：插件 bundle 加载无 `incompatible-version`；重启后 live `Tool.listTools` 出现 `cua_run_code`，`apply_patch` 仍不在工具列表，`memory`、`read`、`edit`、`pwsh`、`todo_write`、`subagent_fork`、`web_fetch` 等均在，`computer-use` 技能回到可用技能目录。
 - **v1.3.0（PTC 切换）尚待重启 DSH 后真机验证**：确认 `claude-code` 预设正常加载、模型工具列表为 PTC 入口（`run_code`）、`tools.cua` 可用、`apply_patch` 恢复、九段压缩与自动记忆仍正常。
@@ -88,14 +88,14 @@ DSH 官方预设仍在持续演进（`0.4.1-alpha.1` 已把默认会话模式收
 - `index.js`、`lib/{store,tools,prompt,review,security}.js`：vendored 自动记忆层（MIT，上游原样）。
 - `lib/claude-compaction.js`：轻量纯 Markdown 九段式压缩适配（v1.2.0 重写；接口来源 `dsh-claude-preset` / `dsh-claude-preset-memory`）。
 - `lib/claude-tool-shadows.js`、`lib/claude-tool-descriptions.js`：Claude 工具描述 shadow（MIT，来源 `dsh-claude-preset` v1.0.4）；v1.3.0 起预设不再挂载，仅作为可选资源随包保留。
-- `LICENSE`：本项目 MITNC-1.0 许可全文（含第三方 MIT 组件保留说明）。
+- `LICENSE`：本项目 MITNC-1.1 许可全文（含第三方 MIT 组件保留说明）。
 - `LICENSE-dsh-claude-preset.txt`：`dsh-claude-preset` 上游 MIT 许可（`dsh-claude-preset contributors`）。
 - `LICENSE-dsh-claude-preset-memory.txt`：自动记忆层 MIT 许可（`dsh-claude-preset-memory contributors`）。
 - `README.md`、`CHANGELOG.md`：说明与更新日志。
 
 ## 许可与致谢
 
-本项目自 **v1.2.0** 起以 **MIT + NO CLAUDE License（MITNC-1.0，`LicenseRef-MITNC-1.0`）** 许可发布，见 [`LICENSE`](LICENSE)；历史版本（`0.2.0`、`1.0.0`、`1.1.0`）保持原 MIT 许可不变。
+本项目自 **v1.2.0** 起采用 MITNC 系列许可：`1.2.0`–`1.3.0` 已发布内容按 **MIT + NO CLAUDE License（MITNC-1.0，`LicenseRef-MITNC-1.0`）** 提供，2026-12-30 起仓库改用 **MIT + No Capture License（MITNC-1.1，`LicenseRef-MITNC-1.1`）**，见 [`LICENSE`](LICENSE)；更早的历史版本（`0.2.0`、`1.0.0`、`1.1.0`）与第三方上游组件保持原 MIT 许可不变。MITNC-1.1 仅覆盖本项目原创部分，自动记忆层与工具描述等上游 MIT 文件不受影响。
 
 - **作者与致谢**：ccncana、DeepSeek V4.1 Flash（小 D）、**Gemini Helium**（验收旧压缩实现、主导重写 v1.2.0 轻量纯 Markdown 九段压缩与许可切换）。
 - 自动记忆层 `index.js` 与 `lib/{store,tools,prompt,review,security}.js` 来自 [`dsh-claude-preset-memory`](https://github.com/tachi-sheri/dsh-claude-preset-memory) v0.4.1，**继续保持上游 MIT 许可**（`Copyright (c) 2026 dsh-claude-preset-memory contributors`），逐字节未改；许可全文保存在 `LICENSE-dsh-claude-preset-memory.txt`。

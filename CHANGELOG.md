@@ -1,6 +1,17 @@
 # 更新日志 · dsh-claude-preset-lite
 
-本项目采用语义化版本号。历史版本（`0.2.0`、`1.0.0`、`1.1.0`）以 **MIT** 许可发布；自 **`1.2.0`** 起改用 **MIT + NO CLAUDE License（MITNC-1.0，`LicenseRef-MITNC-1.0`）**，第三方上游 MIT 组件保留原许可不变。
+本项目采用语义化版本号。历史版本（`0.2.0`、`1.0.0`、`1.1.0`）以 **MIT** 许可发布；自 **`1.2.0`** 起改用 MITNC 系列许可（`1.2.0`–`1.3.0` 为 **MIT + NO CLAUDE License，MITNC-1.0**；2026-12-30 起 **MIT + No Capture License，MITNC-1.1，`LicenseRef-MITNC-1.1`**），第三方上游 MIT 组件保留原许可不变。
+
+## Unreleased — 2026-12-30 · 许可证升级为 MITNC-1.1
+
+**许可**：`MIT + No Capture License（MITNC-1.1，LicenseRef-MITNC-1.1）` 适用于本项目原创部分，替代 MITNC-1.0；已发布的 `1.2.0`–`1.3.0` 继续按 MITNC-1.0 提供；vendored 自动记忆层与上游工具描述继续保留 MIT，不受影响。
+
+### 许可变更
+
+- **`LICENSE` 替换为官方 v1.1 全文**：取自 [the-shop/mitnc v1.1](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)（SHA-256 与官方发布清单一致），仅将版权行替换为 `the dsh-claude-preset-lite authors`，保留第三方 MIT 组件说明，条款未改；说明段落由 `MITNC-1.0` 更新为 `MITNC-1.1`。
+- **1.1 要点**：按行为排除（非对称研究限制 / 非对称 VIP 门控）替代对 Anthropic 的点名排除；新增云中间商有限覆盖、明确安全港、30 天可验证纠正后的自动恢复，以及非排除方临时使用 AI 服务的边界。
+- **第三方上游不变**：`index.js` 与 `lib/{store,tools,prompt,review,security}.js` 保持上游 MIT 原样；`LICENSE-dsh-claude-preset*.txt` 与对应文件均未改动。
+- **文档同步**：README 版本行、文件清单与“许可与致谢”段落同步为 1.1；未改版本号与运行时文件。
 
 ## 1.3.0 — 2026-12-30 · 主动适配官方路线：底本切换为官方 `ptc` 预设
 
