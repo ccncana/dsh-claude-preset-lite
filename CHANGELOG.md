@@ -1,17 +1,43 @@
 # 更新日志 · dsh-claude-preset-lite
 
-本项目采用语义化版本号。历史版本（`0.2.0`、`1.0.0`、`1.1.0`）以 **MIT** 许可发布；自 **`1.2.0`** 起改用 MITNC 系列许可（`1.2.0`–`1.3.0` 为 **MIT + NO CLAUDE License，MITNC-1.0**；2026-12-30 起 **MIT + No Capture License，MITNC-1.1，`LicenseRef-MITNC-1.1`**），第三方上游 MIT 组件保留原许可不变。
+本项目采用语义化版本号。历史版本（`0.2.0`、`1.0.0`、`1.1.0`）以 **MIT** 许可发布；自 **`1.2.0`** 起改用 MITNC 系列许可（`1.2.0`–`1.3.0` 为 **MIT + NO CLAUDE License，MITNC-1.0**；`1.3.1` 起为 **MIT + No Capture License，MITNC-1.1，`LicenseRef-MITNC-1.1`**），第三方上游 MIT 组件保留原许可不变。
 
-## Unreleased — 2026-12-30 · 许可证升级为 MITNC-1.1
+## 1.3.2 — 2026-12-31 · 修复九段压缩被正文内联旧标签截断 + 截断提示
 
-**许可**：`MIT + No Capture License（MITNC-1.1，LicenseRef-MITNC-1.1）` 适用于本项目原创部分，替代 MITNC-1.0；已发布的 `1.2.0`–`1.3.0` 继续按 MITNC-1.0 提供；vendored 自动记忆层与上游工具描述继续保留 MIT，不受影响。
+**许可**：`MIT + No Capture License（MITNC-1.1，LicenseRef-MITNC-1.1）`，同 1.3.1。
+
+### 修复
+
+- **根因**：`extractSummaryBlocks` 对任何含 `<summary>`/`</summary>` 字样的输出都尝试旧 XML 剥离；纯 Markdown 九段摘要正文中用反引号提到这些旧标签（如“不用 `<analysis>`/`<summary>` XML 要求”）时被误当成包装标记，截取 `<summary>` 与 `</summary>` 之间的正文，完整 9,595 字符九段摘要被截成 926 字符残片（仅存第 2 节末尾与第 3 节开头）；而缺节只告警、非空即采纳，`/compact` 仍报 success。
+- **修复**：
+  - `extractSummaryBlocks` 仅在输出确实以 `<analysis>` 或 `<summary>` 开头时才走旧 XML 剥离逻辑；纯 Markdown 摘要原样透传（仅修剪首尾空白）。
+  - `summarize()` 增加兜底：若提取结果缺节而 rawOutput 文本九段齐全（且非 XML 包装），采用完整 rawOutput。
+- **截断提示（轻量加固，仅告警）**：
+  - `inspectClaudeSummary` 新增 `sectionNineBodyChars`（第 9 节标题之后的正文长度）。
+  - 模型 `finish` 为 `max-tokens`/`max_tokens`/`length`，或九节标题齐全但第 9 节正文为空时，记录 `logger.warn`（`summary may be truncated`）。
+  - 不改变“非空即采纳、缺节仅告警”的策略，不增加模型调用，不写正文到日志；官方 `BasicCompactionEngine` 对 `max-tokens` 本身已抛 `MAX_TOKENS` 错误。
+
+### 验证
+
+- 压缩单元测试 `test-claude-compaction.mjs` **14 项通过**（新增：纯 Markdown 正文内联旧 XML 标签不截断；提取残片时采用完整 rawOutput；第 9 节空正文与 `finish=max-tokens` 仅告警且不增加调用）；静态校验 `verify-claude-lite.mjs` **194 项通过**。
+- 真实日志回放（会话 `453ee4c3…` seq 14334）：修复后提取 9,595 字符、与 rawOutput 一致、9/9 节齐全（修复前 926 字符、1/9 节）。
+- 真机验证（2026-12-31 09:16:37 重启 DSH 0.4.1-alpha.1 后，会话 `253a8d41…`）：`/compact` 成功，摘要 7,242 字符、九节齐全、与 rawOutput 一致；`Compacted 62 history items (~31609 tokens)`。
+
+### 许可与说明
+
+- 1.3.1（2026-12-30）仅升级许可为 MITNC-1.1 并发布 npm；其 GitHub Release/tag 当时未推送，本版连同 1.3.1 的许可/文档变更一并同步到 GitHub。
+- 版本号 `1.3.1` → `1.3.2`；运行时改动仅 `lib/claude-compaction.js`。
+
+## 1.3.1 — 2026-12-30 · 许可证升级为 MITNC-1.1
+
+**许可**：`MIT + No Capture License（MITNC-1.1，LicenseRef-MITNC-1.1）` 适用于本项目原创部分，替代 MITNC-1.0；已发布的 `1.2.0`–`1.3.0` 继续按 MITNC-1.0 提供；本版仅将版本号由 `1.3.0` 升至 `1.3.1`，运行时文件未改；vendored 自动记忆层与上游工具描述继续保留 MIT，不受影响。
 
 ### 许可变更
 
 - **`LICENSE` 替换为官方 v1.1 全文**：取自 [the-shop/mitnc v1.1](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)（SHA-256 与官方发布清单一致），仅将版权行替换为 `the dsh-claude-preset-lite authors`，保留第三方 MIT 组件说明，条款未改；说明段落由 `MITNC-1.0` 更新为 `MITNC-1.1`。
 - **1.1 要点**：按行为排除（非对称研究限制 / 非对称 VIP 门控）替代对 Anthropic 的点名排除；新增云中间商有限覆盖、明确安全港、30 天可验证纠正后的自动恢复，以及非排除方临时使用 AI 服务的边界。
 - **第三方上游不变**：`index.js` 与 `lib/{store,tools,prompt,review,security}.js` 保持上游 MIT 原样；`LICENSE-dsh-claude-preset*.txt` 与对应文件均未改动。
-- **文档同步**：README 版本行、文件清单与“许可与致谢”段落同步为 1.1；未改版本号与运行时文件。
+- **文档同步**：README 版本行、文件清单与“许可与致谢”段落同步为 1.1；`package.json` 版本号由 `1.3.0` 升至 `1.3.1`，运行时文件未改。
 
 ## 1.3.0 — 2026-12-30 · 主动适配官方路线：底本切换为官方 `ptc` 预设
 
