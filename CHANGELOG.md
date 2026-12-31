@@ -2,6 +2,66 @@
 
 本项目采用语义化版本号。历史版本（`0.2.0`、`1.0.0`、`1.1.0`）以 **MIT** 许可发布；自 **`1.2.0`** 起改用 MITNC 系列许可（`1.2.0`–`1.3.0` 为 **MIT + NO CLAUDE License，MITNC-1.0**；`1.3.1` 起为 **MIT + No Capture License，MITNC-1.1，`LicenseRef-MITNC-1.1`**），第三方上游 MIT 组件保留原许可不变。
 
+## 2.0.0 — 2026-12-31 · 长期记忆第二阶段：五级动态层级、队列降级与 review 闲置衰减
+
+**许可**：`MIT + No Capture License（MITNC-1.1，LicenseRef-MITNC-1.1）`，同 1.4.0；本地修改的 auto-memory 文件（`lib/prompt.js`、`lib/store.js`、`lib/tools.js`）仍按上游 MIT 提供。
+
+### 变更
+
+- **五级动态层级 `level` 取代 `value`**：L1 永久（仅用户明确要求或确认模型提议后写入，不衰减）；L2/L3 新记忆初始层（默认 3；2 = 可复用/重要决定或纠正，3 = 一般上下文/临时但有用）；L4 深层；L5 归档（不物理删除，仅用户明确忘掉时删）。旧 `value` 5/3/1 迁移为 L1/L2/L3。
+- **表层与深层**：L1–L3 进注入索引；L4–L5 默认隐藏，仅 `memory search` 的 `include_deep: true` 可检索（用户明确提起旧事时）。`last_active` 写入 frontmatter，替代静态评分作为队列顺序。
+- **队列上限**：L2/L3/L4 上限 12/24/40（`LEVEL_CAPS`）；写入/有效提到后某层超限时，队尾（最久未有效使用）降一级并可级联至 L5；L1 不降级，L5 无上限。
+- **`use` 动作**：模型认为回忆出的记忆确实帮助回答，或用户确认有用时调用；刷新 `last_active` 并移到该层队首；单纯检索命中不算。
+- **review 闲置衰减**：L2 超过 90 天、L3 超过 60 天、L4 超过 30 天未有效使用，各降一级（每次 review 每条最多一步），结果在 `idleDemotions` 中报告；触发仍为索引超预算、用户要求或模型判断维护需要。
+- **tags/topics 与检索**：保留 1.4.0 路径标签、词面分数 + 标签加权 0.5 + 最低分阈值 0.3；`search` 返回 `level`/`topics`。`include_low` 改为 `include_deep`。
+- **persona / prompt**：Memory recall 规则更新为深层 `include_deep` 与 `use` 动作；自动记忆规则说明五级系统、队列降级与 review 闲置衰减。
+- **测试**：`test-claude-memory.mjs` 扩为 **28 项**（level/topics、深层隐藏、include_deep、标签命中、阈值、校验、替换保留、use、工具链路、L2 超限降级、级联 L2→L4、review 闲置衰减、L1 豁免、二级标签上限）。
+
+### 验证
+
+- 静态校验 `verify-claude-lite.mjs` **223 项通过**；压缩测试 `test-claude-compaction.mjs` **14 项通过**；记忆测试 `test-claude-memory.mjs` **28 项通过**。
+- 现有记忆数据（default 17 条、default-workspace 2 条）已迁移为 `level` + `last_active` + `topics`；迁移前备份保留在 `_scratch-effort-skin/backup-auto-memory-before-backfill-20261231-1520`（以实际备份路径为准）。
+
+### 说明
+
+- `index.js`、`lib/review.js`、`lib/security.js` 保持上游 v0.4.1 原样。
+- 队列容量/闲置阈值为初始值，后续可按真实使用数据调整；review 无后台定时器，仍由模型/用户触发。
+
+## 1.4.0 — 2026-12-31 · 长期记忆第一阶段：价值分档、路径标签、检索门控
+
+**许可**：`MIT + No Capture License（MITNC-1.1，LicenseRef-MITNC-1.1）`，同 1.3.3；本地修改的 auto-memory 上游文件（`lib/prompt.js`、`lib/store.js`、`lib/tools.js`）仍按上游 MIT 提供。
+
+### 新增
+
+- **value 1–5 静态重要性**：1 低价值（一次性/已过时）、2 弱或可能过时、3 普通默认、4 长期项目决定/重要参考、5 长期偏好/硬约束/关键纠正；写入时由模型评估，缺省保留原值，新记忆默认 3。
+- **索引分层**：`MEMORY.md` 只列 `value > 1` 的条目并显示 topic 路径；低价值条目不进注入索引，但保留文件、可由 `memory search` 的 `include_low: true` 检索（供用户明确提醒旧事时使用）。
+- **topics 路径标签**：模型按语义打 1–3 级路径（如 `工作/光学/CPO`），顶层固定 `工作`/`生活`；每条记忆 1 个主路径、最多 2 个路径；全局上限二级 10 个、三级 30 个；超限写入报错，由 review/模型复用或合并。
+- **检索增强**：词面分 + 标签线索加权（0.5）+ 最低分阈值（0.3）；不按 value 直接加权（离线实验显示会降低 MRR）。搜索命中返回 value/topics。
+- **persona 主动回忆规则（Memory recall）**：看索引标题/路径线索→用标签与规范词检索（不用用户原词作检索键）→按需读正文→共享标签只是候选→核验重要结论；低价值仅在用户明确提起时传 `include_low`。
+- **新增测试脚本** `_scratch-effort-skin/test-claude-memory.mjs`（18 项）：字段读写、索引隐藏、门控与 include_low、标签线索命中、阈值、校验/默认值、替换保留字段、memory 工具链路传参与门控、二级标签上限。
+
+### 说明
+
+- 动态权重/用户反馈评分（用户判定有用/没用后改权重、长期不用自动衰减）为下一阶段，**本版尚未实现**。
+- `index.js`、`lib/review.js`、`lib/security.js` 保持上游 v0.4.1 原样；`lib/store.js` 与 `lib/tools.js` 本轮重写了写入/索引/检索与工具参数。
+
+### 验证
+
+- 静态校验 `verify-claude-lite.mjs` **212 项通过**；压缩测试 `test-claude-compaction.mjs` **14 项通过**；记忆测试 `test-claude-memory.mjs` **18 项通过**。
+
+## 1.3.3 — 2026-12-31 · 自动记忆规则增补：写任务史，不写用户画像
+
+**许可**：`MIT + No Capture License（MITNC-1.1，LicenseRef-MITNC-1.1）`，同 1.3.2；修改后的 `lib/prompt.js` 仍按上游 MIT 提供。
+
+### 变更
+
+- `lib/prompt.js` 的 `PROMPT_SECTION` 增补一段精简的“证据边界”规则，借鉴 OpenAI Codex v2 记忆抽取/合并模板：只写观察到或已验证的内容；写任务史而非用户画像；仅当用户明确设为默认或跨多个不同任务成立才记作通用偏好，单次请求跟随任务；区分用户原话与助手/子代理建议、事实与提议/猜测；后续更正覆盖先前说法，不夸大批准、完成或长期偏好。
+- 运行时改动仅 `lib/prompt.js`；`index.js` 与 `lib/{store,tools,review,security}.js` 仍逐字节保持上游 v0.4.1。
+
+### 验证
+
+- 静态校验 `verify-claude-lite.mjs` **199 项通过**（版本 1.3.3；自动记忆 vendored 逐字节比对排除已改的 `lib/prompt.js`，新增证据边界规则断言 6 项）；压缩单元测试 `test-claude-compaction.mjs` **14 项通过**（未改压缩代码）。
+
 ## 1.3.2 — 2026-12-31 · 修复九段压缩被正文内联旧标签截断 + 截断提示
 
 **许可**：`MIT + No Capture License（MITNC-1.1，LicenseRef-MITNC-1.1）`，同 1.3.1。
